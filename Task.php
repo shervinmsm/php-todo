@@ -2,8 +2,6 @@
 // کلاس Task: تمام عملیات CRUD با Prepared Statement
 class Task
 {
-    private const PRIORITIES = ['low', 'medium', 'high'];
-
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -28,27 +26,19 @@ class Task
     }
 
     // Create
-    public function create(string $title, string $priority): void
+    public function create(string $title): void
     {
-        $stmt = $this->db->prepare(
-            'INSERT INTO tasks (title, priority) VALUES (:title, :priority)'
-        );
-        $stmt->execute([
-            ':title'    => $title,
-            ':priority' => $this->validPriority($priority),
-        ]);
+        $stmt = $this->db->prepare('INSERT INTO tasks (title) VALUES (:title)');
+        $stmt->execute([':title' => $title]);
     }
 
-    // Update: ویرایش عنوان و اولویت
-    public function update(int $id, string $title, string $priority): void
+    // Update: ویرایش عنوان
+    public function update(int $id, string $title): void
     {
-        $stmt = $this->db->prepare(
-            'UPDATE tasks SET title = :title, priority = :priority WHERE id = :id'
-        );
+        $stmt = $this->db->prepare('UPDATE tasks SET title = :title WHERE id = :id');
         $stmt->execute([
-            ':title'    => $title,
-            ':priority' => $this->validPriority($priority),
-            ':id'       => $id,
+            ':title' => $title,
+            ':id'    => $id,
         ]);
     }
 
@@ -64,10 +54,5 @@ class Task
     {
         $stmt = $this->db->prepare('DELETE FROM tasks WHERE id = :id');
         $stmt->execute([':id' => $id]);
-    }
-
-    private function validPriority(string $priority): string
-    {
-        return in_array($priority, self::PRIORITIES, true) ? $priority : 'medium';
     }
 }

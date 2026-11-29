@@ -11,25 +11,23 @@ function e(string $text): string
     return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }
 
-$priorityLabels = ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'];
 $taskModel = new Task($db);
 
 // ---------- پردازش فرم‌ها ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action   = $_POST['action'] ?? '';
-    $id       = (int)($_POST['id'] ?? 0);
-    $title    = trim($_POST['title'] ?? '');
-    $priority = $_POST['priority'] ?? 'medium';
+    $action = $_POST['action'] ?? '';
+    $id     = (int)($_POST['id'] ?? 0);
+    $title  = trim($_POST['title'] ?? '');
 
     switch ($action) {
         case 'create':
             if ($title !== '') {
-                $taskModel->create($title, $priority);
+                $taskModel->create($title);
             }
             break;
         case 'update':
             if ($title !== '' && $id > 0) {
-                $taskModel->update($id, $title, $priority);
+                $taskModel->update($id, $title);
             }
             break;
         case 'toggle':
@@ -69,16 +67,6 @@ $tasks   = $taskModel->all();
         <input type="text" name="title" placeholder="عنوان کار" required
                value="<?= $editing ? e($editing['title']) : '' ?>">
 
-        <label for="priority">اولویت:</label>
-        <select name="priority" id="priority">
-            <?php foreach ($priorityLabels as $value => $label): ?>
-                <option value="<?= $value ?>"
-                    <?= ($editing ? $editing['priority'] : 'medium') === $value ? 'selected' : '' ?>>
-                    <?= $label ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-
         <button type="submit"><?= $editing ? 'ذخیره‌ی ویرایش' : 'افزودن' ?></button>
         <?php if ($editing): ?>
             <a href="index.php">انصراف</a>
@@ -95,7 +83,6 @@ $tasks   = $taskModel->all();
     <?php foreach ($tasks as $task): ?>
         <div class="task <?= $task['is_done'] ? 'done' : '' ?>">
             <span class="title"><?= e($task['title']) ?></span>
-            <span class="badge">اولویت: <?= $priorityLabels[$task['priority']] ?></span>
 
             <form method="post" class="inline">
                 <input type="hidden" name="action" value="toggle">
