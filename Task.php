@@ -6,16 +6,16 @@ class Task
 
     private PDO $db;
 
-    public function __construct()
+    public function __construct(PDO $db)
     {
-        $this->db = Database::getConnection();
+        $this->db = $db;
     }
 
     // Read: همه‌ی کارها (ناتمام‌ها اول)
     public function all(): array
     {
         $sql = 'SELECT * FROM tasks ORDER BY is_done ASC, id DESC';
-        return $this->db->query($sql)->fetchAll();
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
     // Read: یک کار با شناسه
@@ -23,7 +23,7 @@ class Task
     {
         $stmt = $this->db->prepare('SELECT * FROM tasks WHERE id = :id');
         $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
     }
 

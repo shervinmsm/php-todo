@@ -1,5 +1,6 @@
 <?php
-require_once 'database.php';
+require_once 'config.php';
+require_once 'db.php';
 require_once 'task.php';
 
 header('Content-Type: text/html; charset=utf-8');
@@ -11,7 +12,7 @@ function e(string $text): string
 }
 
 $priorityLabels = ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'];
-$taskModel = new Task();
+$taskModel = new Task($db);
 
 // ---------- پردازش فرم‌ها ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
