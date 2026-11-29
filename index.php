@@ -6,7 +6,7 @@ require_once 'task.php';
 header('Content-Type: text/html; charset=utf-8');
 
 // تابع کمکی برای جلوگیری از XSS هنگام نمایش متن
-function e(string $text): string
+function escapeHtml(string $text): string
 {
     return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }
@@ -65,7 +65,7 @@ $tasks   = $taskModel->all();
         <?php endif; ?>
 
         <input type="text" name="title" placeholder="عنوان کار" required
-               value="<?= $editing ? e($editing['title']) : '' ?>">
+               value="<?= $editing ? escapeHtml($editing['title']) : '' ?>">
 
         <button type="submit"><?= $editing ? 'ذخیره‌ی ویرایش' : 'افزودن' ?></button>
         <?php if ($editing): ?>
@@ -82,7 +82,7 @@ $tasks   = $taskModel->all();
 
     <?php foreach ($tasks as $task): ?>
         <div class="task <?= $task['is_done'] ? 'done' : '' ?>">
-            <span class="title"><?= e($task['title']) ?></span>
+            <span class="title"><?= escapeHtml($task['title']) ?></span>
 
             <form method="post" class="inline">
                 <input type="hidden" name="action" value="toggle">
