@@ -1,6 +1,6 @@
 <?php
-require_once 'config.php';
-require_once 'db.php';
+require_once 'database/config.php';
+require_once 'database/db.php';
 require_once 'task.php';
 
 header('Content-Type: text/html; charset=utf-8');
