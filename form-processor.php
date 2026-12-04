@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     } 
 
-    // Apply edit changes
+    // اعمال تغییرات ویرایش
     elseif ($action === 'save' && $title !== '') { 
 
         $statement = $db->prepare(
@@ -45,13 +45,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-// Show items
+// نشان دادن کارها
 $result = $db->query(
     "SELECT * FROM tasks ORDER BY is_done ASC, id DESC"
 );
 $tasks = $result->fetchAll(PDO::FETCH_ASSOC);
 
-// Edit
+// ویرایش
 $taskToEdit = null;
 
 if (isset($_GET['edit'])) {
@@ -64,7 +64,7 @@ if (isset($_GET['edit'])) {
     $taskToEdit = $statement->fetch(PDO::FETCH_ASSOC);
 }
 
-// 4. تنظیم مقادیر فرم
+// Set form variables
 $action = 'add';
 $editId = '';
 $title = '';
