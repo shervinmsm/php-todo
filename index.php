@@ -1,9 +1,37 @@
 <?php
 require 'database/config.php';
 require 'database/db.php';
-require 'form-processor.php';
-?>
 
+if (isset($_POST['add'])) {
+    $title = trim($_POST['title']);
+
+    if ($title !== '') {
+        $statement = $db->prepare("INSERT INTO tasks (title) VALUES (:title)");
+        $statement->execute(['title' => $title]);
+    }
+
+    header('Location: index.php');
+    exit;
+}
+
+if (isset($_POST['toggle'])) {
+    $statement = $db->prepare("UPDATE tasks SET is_done = NOT is_done WHERE id = :id");
+    $statement->execute(['id' => $_POST['id']]);
+
+    header('Location: index.php');
+    exit;
+}
+
+if (isset($_POST['delete'])) {
+    $statement = $db->prepare("DELETE FROM tasks WHERE id = :id");
+    $statement->execute(['id' => $_POST['id']]);
+
+    header('Location: index.php');
+    exit;
+}
+
+$tasks = $db->query("SELECT * FROM tasks ORDER BY is_done ASC, id DESC");
+?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -15,70 +43,28 @@ require 'form-processor.php';
 
     <h1>لیست کارها</h1>
 
-    <!-- فرم افزودن و ویرایش -->
     <form method="post" class="task-form">
-
-        <input type="hidden" name="action" value="<?= $action ?>">
-        <input type="hidden" name="id" value="<?= $editId ?>">
-
-        <input type="text" name="title"
-               placeholder="عنوان کار"
-               value="<?= htmlspecialchars($title) ?>"
-               required>
-
-        <button type="submit"><?= $buttonText ?></button>
-
-        <?php if ($taskToEdit): ?>
-            <a href="index.php">انصراف</a>
-        <?php endif; ?>
-
+        <input type="text" name="title" placeholder="عنوان کار" required>
+        <button name="add">افزودن</button>
     </form>
 
-    <!-- نمایش کارها -->
-    <h2>کارها (<?= count($tasks) ?>)</h2>
-
-    <?php if (count($tasks) === 0): ?>
+    <?php if ($tasks->rowCount() === 0): ?>
         <p>هنوز کاری ثبت نشده است.</p>
-    <?php endif; ?>
+    <?php endif ?>
 
     <?php foreach ($tasks as $task): ?>
+        <div class="task <?= $task['is_done'] ? 'done' : '' ?>">
 
-        <?php
-        $taskClass = 'task';
-        $toggleText = 'انجام شد';
-
-        if ($task['is_done']) {
-            $taskClass .= ' done';
-            $toggleText = 'بازگردانی';
-        }
-        ?>
-
-        <div class="<?= $taskClass ?>">
-
-            <span class="title">
-                <?= htmlspecialchars($task['title']) ?>
-            </span>
+            <span class="title"><?= htmlspecialchars($task['title']) ?></span>
 
             <form method="post" class="inline">
-                <input type="hidden" name="action" value="toggle">
                 <input type="hidden" name="id" value="<?= $task['id'] ?>">
-                <button type="submit"><?= $toggleText ?></button>
-            </form>
-
-            <a href="?edit=<?= $task['id'] ?>">ویرایش</a>
-
-            <form method="post" class="inline"
-                  onsubmit="return confirm('این کار حذف شود؟');">
-
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="id" value="<?= $task['id'] ?>">
-
-                <button type="submit">حذف</button>
+                <button name="toggle">انجام شد / بازگردانی</button>
+                <button name="delete">حذف</button>
             </form>
 
         </div>
-
-    <?php endforeach; ?>
+    <?php endforeach ?>
 
 </body>
 </html>
