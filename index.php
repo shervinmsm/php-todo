@@ -62,6 +62,7 @@ $tasks = $db->query("SELECT * FROM tasks ORDER BY is_done ASC, id DESC");
                 <button name="toggle">
                     <?= $task['is_done'] ? 'بازگردانی' : 'انجام شد' ?>
                 </button>
+                <a href="edit.php?id=<?= $task['id'] ?>">ویرایش</a>
                 <button name="delete">حذف</button>
             </form>
 
