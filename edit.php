@@ -5,17 +5,17 @@ require 'database/db.php';
 if (isset($_GET['id'])) {
     $id = $_GET['id'];
 
-    $statement = $db->prepare("SELECT * FROM tasks WHERE id = :id");
-    $statement->execute(['id' => $id]);
-    $task = $statement->fetch();
+    $query = $db->prepare("SELECT * FROM tasks WHERE id = :id");
+    $query->execute(['id' => $id]);
+    $task = $query->fetch();
 }
 
 if (isset($_POST['save'])) {
     $title = trim($_POST['title']);
 
     if ($title !== '') {
-        $statement = $db->prepare("UPDATE tasks SET title = :title WHERE id = :id");
-        $statement->execute(['title' => $title, 'id' => $id]);
+        $query = $db->prepare("UPDATE tasks SET title = :title WHERE id = :id");
+        $query->execute(['title' => $title, 'id' => $id]);
     }
 
     header('Location: index.php');
