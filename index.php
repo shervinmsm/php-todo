@@ -59,7 +59,9 @@ $tasks = $db->query("SELECT * FROM tasks ORDER BY is_done ASC, id DESC");
 
             <form method="post" class="inline">
                 <input type="hidden" name="id" value="<?= $task['id'] ?>">
-                <button name="toggle">انجام شد / بازگردانی</button>
+                <button name="toggle">
+                    <?= $task['is_done'] ? 'بازگردانی' : 'انجام شد' ?>
+                </button>
                 <button name="delete">حذف</button>
             </form>
 
